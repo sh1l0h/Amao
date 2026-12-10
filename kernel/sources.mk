@@ -1,1 +1,1 @@
-src += main.c log.c boot/boot.c
+src += main.c log.c memmap.c panic.c boot/limine.c
