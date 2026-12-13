@@ -16,6 +16,12 @@ static volatile struct limine_memmap_request memmap_request = {
         .revision = 0,
 };
 
+USED SECTION(".limine_requests")
+static volatile struct limine_hhdm_request hhdm_request = {
+        .id = LIMINE_HHDM_REQUEST_ID,
+        .revision = 0,
+};
+
 USED SECTION(".limine_requests_start")
 static volatile u64 requests_start[] = LIMINE_REQUESTS_START_MARKER;
 
@@ -47,7 +53,7 @@ static enum memmap_range_type limine_memmap_type(u64 type)
 
 void boot_memmap_init()
 {
-        struct limine_memmap_response *response = memmap_request.response;
+        const struct limine_memmap_response *response = memmap_request.response;
 
         if (!response)
                 panic("no memory map from the bootloader");
@@ -58,4 +64,11 @@ void boot_memmap_init()
                 memmap_set(entry->base, entry->base + entry->length,
                            limine_memmap_type(entry->type));
         }
+}
+
+void *boot_phys_to_virt(paddr pa)
+{
+        const struct limine_hhdm_response *response = hhdm_request.response;
+
+        return (void *)(uptr)(pa + response->offset);
 }
