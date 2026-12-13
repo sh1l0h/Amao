@@ -1,6 +1,7 @@
 #ifndef _AMAO_MEMMAP_H_
 #define _AMAO_MEMMAP_H_
 
+#include <kernel/err.h>
 #include <kernel/types.h>
 
 #define MEMMAP_MAX 64
@@ -23,15 +24,16 @@ struct memmap {
         usize count;
 };
 
-extern const struct memmap *memmap;
+extern struct memmap memmap;
 
-void memmap_set(paddr start, paddr end, enum memmap_range_type type);
-void memmap_seal();
-void memmap_print();
+void  memmap_set(paddr start, paddr end, enum memmap_range_type type);
+err_t memmap_steal_frames(usize n , paddr *out);
+err_t memmap_usable_end(paddr *out);
+void  memmap_print();
+
 const char *memmap_range_type_str(enum memmap_range_type type);
 
-#define MEMMAP_FOR_EACH(r)                                  \
-        for (const struct memmap_range *r = memmap->ranges; \
-             r < memmap->ranges + memmap->count; r++)
+#define MEMMAP_FOR_EACH(r) \
+        for (r = memmap.ranges; r < memmap.ranges + memmap.count; r++)
 
 #endif
