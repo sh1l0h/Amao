@@ -1,12 +1,12 @@
-#include <kernel/frame.h>
+#include <mm/frame.h>
 
 #include <arch/page_size.h>
-#include <kernel/align.h>
-#include <kernel/bits.h>
-#include <kernel/boot.h>
-#include <kernel/memmap.h>
-#include <kernel/panic.h>
-#include <kernel/string.h>
+#include <boot/boot.h>
+#include <kern/panic.h>
+#include <lib/align.h>
+#include <lib/bits.h>
+#include <lib/string.h>
+#include <mm/memmap.h>
 
 #define FRAMES_PER_BITMAP_PAGE (PAGE_SIZE * 8)
 #define BITS_PER_WORD          (sizeof(*bitmap) * 8)

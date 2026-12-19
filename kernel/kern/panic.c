@@ -1,7 +1,7 @@
-#include <kernel/panic.h>
+#include <kern/panic.h>
 
 #include <arch/cpu.h>
-#include <kernel/log.h>
+#include <kern/log.h>
 #include <stdarg.h>
 
 static bool panicking;

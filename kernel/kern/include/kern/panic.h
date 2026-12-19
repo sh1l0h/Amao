@@ -1,7 +1,7 @@
 #ifndef _AMAO_PANIC_H_
 #define _AMAO_PANIC_H_
 
-#include <kernel/cdefs.h>
+#include <lib/cdefs.h>
 
 [[noreturn]] PRINTLIKE(1, 2) void panic(const char *fmt, ...);
 

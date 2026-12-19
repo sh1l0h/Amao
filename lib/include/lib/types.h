@@ -1,7 +1,6 @@
 #ifndef _AMAO_TYPES_H
 #define _AMAO_TYPES_H
 
-#include <arch/types.h>
 #include <stdint.h>
 #include <stddef.h>
 

@@ -1,11 +1,11 @@
-#include <kernel/memmap.h>
+#include <mm/memmap.h>
 
 #include <arch/page_size.h>
-#include <kernel/align.h>
-#include <kernel/log.h>
-#include <kernel/minmax.h>
-#include <kernel/panic.h>
-#include <kernel/string.h>
+#include <kern/log.h>
+#include <kern/panic.h>
+#include <lib/align.h>
+#include <lib/minmax.h>
+#include <lib/string.h>
 #include <stdckdint.h>
 
 struct memmap memmap;

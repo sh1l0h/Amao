@@ -1,8 +1,8 @@
 #ifndef _AMAO_MEMMAP_H_
 #define _AMAO_MEMMAP_H_
 
-#include <kernel/err.h>
-#include <kernel/types.h>
+#include <arch/types.h>
+#include <lib/err.h>
 
 #define MEMMAP_MAX 64
 

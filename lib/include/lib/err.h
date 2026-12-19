@@ -1,7 +1,7 @@
 #ifndef _AMAO_ERR_H_
 #define _AMAO_ERR_H_
 
-#include <kernel/types.h>
+#include <lib/types.h>
 
 enum [[nodiscard]] err : u32 {
         ERR_OK = 0,   /* No errors: All good */

@@ -1,8 +1,8 @@
 #ifndef _AMAO_PRINTF_H_
 #define _AMAO_PRINTF_H_
 
-#include <kernel/cdefs.h>
-#include <kernel/types.h>
+#include <lib/cdefs.h>
+#include <lib/types.h>
 #include <stdarg.h>
 
 typedef void (*putc_fn)(int c, void *arg);

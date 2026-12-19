@@ -1,7 +1,7 @@
-#include <kernel/log.h>
+#include <kern/log.h>
 
 #include <arch/bootcon.h>
-#include <kernel/printf.h>
+#include <lib/printf.h>
 
 #define LOG_BUFFER_SIZE 128
 

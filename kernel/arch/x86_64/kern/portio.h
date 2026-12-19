@@ -1,7 +1,7 @@
 #ifndef _ARCH_PORTIO_H_
 #define _ARCH_PORTIO_H_
 
-#include <kernel/types.h>
+#include <lib/types.h>
 
 static inline void outb(u16 port, u8 val)
 {

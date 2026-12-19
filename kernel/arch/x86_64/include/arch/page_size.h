@@ -1,7 +1,7 @@
 #ifndef _AMAO_ARCH_PAGE_SIZE_H_
 #define _AMAO_ARCH_PAGE_SIZE_H_
 
-#include <kernel/const.h>
+#include <lib/const.h>
 
 #define PAGE_SHIFT 12
 #define PAGE_SIZE  (UL(1) << PAGE_SHIFT)

@@ -1,7 +1,7 @@
 #ifndef _AMAO_LOG_H_
 #define _AMAO_LOG_H_
 
-#include <kernel/cdefs.h>
+#include <lib/cdefs.h>
 #include <stdarg.h>
 
 #ifndef LOG_PREFIX

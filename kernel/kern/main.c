@@ -1,7 +1,7 @@
 #include <arch/page_size.h>
-#include <kernel/boot.h>
-#include <kernel/log.h>
-#include <kernel/memmap.h>
+#include <boot/boot.h>
+#include <kern/log.h>
+#include <mm/memmap.h>
 
 static void early_init()
 {

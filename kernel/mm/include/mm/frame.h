@@ -1,8 +1,8 @@
 #ifndef _AMAO_FRAME_H_
 #define _AMAO_FRAME_H_
 
-#include <kernel/err.h>
-#include <kernel/types.h>
+#include <arch/types.h>
+#include <lib/err.h>
 
 void frame_init();
 

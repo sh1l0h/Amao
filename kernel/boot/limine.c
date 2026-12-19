@@ -1,9 +1,9 @@
-#include <kernel/boot.h>
+#include <boot/boot.h>
 
-#include <kernel/log.h>
-#include <kernel/memmap.h>
-#include <kernel/panic.h>
-#include <kernel/types.h>
+#include <arch/types.h>
+#include <kern/log.h>
+#include <kern/panic.h>
+#include <mm/memmap.h>
 
 #include "limine.h"
 

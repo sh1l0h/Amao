@@ -1,4 +1,4 @@
-#include <kernel/string.h>
+#include <lib/string.h>
 
 void *memcpy(void *restrict dest, const void *restrict src, usize n)
 {

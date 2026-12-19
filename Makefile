@@ -5,17 +5,18 @@ OS_NAME    := amao
 OS_VERSION := 0.0.1
 ARCH       ?= x86_64
 
-include arch/$(ARCH)/config.mk
-
 CC := clang
 LD := ld.lld
 
+ARCH_DIR := kernel/arch/$(ARCH)
 BUILD    := build/$(ARCH)
 KERN     := $(BUILD)/$(OS_NAME).elf
 LDSCRIPT := $(BUILD)/linker.ld
 ISO_ROOT := $(BUILD)/iso_root
 ISO      := $(BUILD)/$(OS_NAME).iso
 QEMU_LOG := $(BUILD)/qemu.log
+
+include $(ARCH_DIR)/config.mk
 
 DEPS           := deps
 LIMINE_VERSION := 12.11.3
@@ -37,8 +38,9 @@ else
 	quiet_run = out=$$($(1) 2>&1) || { printf '%s\n' "$$out" >&2; exit 1; }
 endif
 
-CPPFLAGS := -Iinclude/ \
-	    -Iarch/$(ARCH)/include \
+CPPFLAGS := -Ilib/include \
+	    -Ikernel/include \
+	    -I$(ARCH_DIR)/include \
 	    -MMD -MP
 
 CFLAGS   := -std=gnu23 -O2 -g \
@@ -54,17 +56,21 @@ LDFLAGS  := -T $(LDSCRIPT) \
 
 QEMU_COMMON := $(QEMU_FLAGS) -cdrom $(ISO) -serial stdio -no-reboot -no-shutdown
 
-SRC_DIRS := kernel lib arch/$(ARCH)
+COMPONENTS := lib $(ARCH_DIR) kernel/kern kernel/boot kernel/mm
 
 SRCS :=
 
-define read_srcs
+define component
 src :=
+dep :=
 include $(1)/sources.mk
 SRCS += $$(addprefix $(1)/,$$(src))
+$$(BUILD)/$(1)/%: CPPFLAGS := $(CPPFLAGS) -I$(1)/include \
+	$$(addprefix -I,$$(wildcard $(1)/common)) \
+	$$(foreach d,$$(dep),-I$$(d)/include)
 endef
 
-$(foreach d,$(SRC_DIRS),$(eval $(call read_srcs,$(d))))
+$(foreach c,$(COMPONENTS),$(eval $(call component,$(c))))
 
 OBJS := $(addprefix $(BUILD)/, $(addsuffix .o,$(SRCS)))
 
@@ -82,7 +88,7 @@ $(BUILD)/%.c.o: %.c
 	$(Q)$(CC) $(CPPFLAGS) $(CFLAGS) \
 		-DLOG_PREFIX_DEFAULT=\"$(basename $(notdir $<))\" -c $< -o $@
 
-$(LDSCRIPT): arch/$(ARCH)/linker.ld.S
+$(LDSCRIPT): $(ARCH_DIR)/linker.ld.S
 	@mkdir -p $(@D)
 	$(call msg,GEN,$@)
 	$(Q)$(CC) $(CPPFLAGS) -E -P -x c -D__ASSEMBLER__ -MT $@ $< -o $@
