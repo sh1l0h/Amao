@@ -1,1 +1,2 @@
-src += kern/bootcon.c
+src += kern/bootcon.c kern/init.c kern/gdt.c kern/idt.c kern/trap.c kern/entry.S
+dep := kernel/kern

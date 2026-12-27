@@ -4,6 +4,8 @@
 #include <arch/types.h>
 
 void boot_memmap_init();
-void *boot_phys_to_virt(paddr pa);
+void *boot_pa_to_va(paddr pa);
+paddr boot_get_kern_base_pa();
+paddr boot_get_kern_end_pa();
 
 #endif

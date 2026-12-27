@@ -32,7 +32,7 @@ static void frame_allocate_bitmap()
         if (memmap_steal_frames(frames_req, &bitmap_pa))
                 panic("failed to allocate memory for frame bitmap!");
 
-        bitmap = boot_phys_to_virt(bitmap_pa);
+        bitmap = boot_pa_to_va(bitmap_pa);
         memset(bitmap, 0, frames_req * PAGE_SIZE);
         bitmap_count = frames_req * PAGE_SIZE / sizeof(*bitmap);
 }

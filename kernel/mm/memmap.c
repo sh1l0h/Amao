@@ -113,7 +113,7 @@ err_t memmap_steal_frames(usize n , paddr *out)
                 if (end > range->end)
                         continue;
 
-                memmap_set(start, end, MEMMAP_RESERVED);
+                memmap_set(start, end, MEMMAP_ALLOCATED);
 
                 *out = start;
                 return ERR_OK;
@@ -161,6 +161,8 @@ const char *memmap_range_type_str(enum memmap_range_type type)
                 return "ACPI reclaimable";
         case MEMMAP_RESERVED:
                 return "Reserved";
+        case MEMMAP_ALLOCATED:
+                return "Allocated";
         }
         return "Unkown";
 }

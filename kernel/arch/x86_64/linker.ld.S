@@ -1,3 +1,4 @@
+#include <arch/page_size.h>
 #include <arch/vm_layout.h>
 
 OUTPUT_FORMAT(elf64-x86-64)
@@ -16,40 +17,46 @@ SECTIONS
 {
         . = KERN_BASE;
 
+        kern_start = .;
+
         .limine_requests : {
                 KEEP(*(.limine_requests_start))
                 KEEP(*(.limine_requests))
                 KEEP(*(.limine_requests_end))
         } :limine_requests
 
-        . = ALIGN(CONSTANT(MAXPAGESIZE));
+        . = ALIGN(PAGE_SIZE);
 
         .text : {
+                kern_text_start = .;
                 *(.text .text.*)
+                . = ALIGN(PAGE_SIZE);
+                kern_text_end = .;
         } :text
 
-        . = ALIGN(CONSTANT(MAXPAGESIZE));
-
         .rodata : {
+                kern_rodata_start = .;
                 *(.rodata .rodata.*)
+                . = ALIGN(PAGE_SIZE);
+                kern_rodata_end = .;
         } :rodata
-
-        .note.gnu.build-id : {
-                *(.note.gnu.build-id)
-        } :rodata
-
-        . = ALIGN(CONSTANT(MAXPAGESIZE));
 
         .data : {
+                kern_data_start = .;
                 *(.data .data.*)
         } :data
 
         .bss : {
                 *(.bss .bss.*)
                 *(COMMON)
+                . = ALIGN(PAGE_SIZE);
+                kern_data_end = .;
         } :data
 
+        kern_end = .;
+
         /DISCARD/ : {
+                *(.note.gnu.build-id)
                 *(.eh_frame*)
                 *(.note .note.*)
         }

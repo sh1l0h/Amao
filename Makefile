@@ -51,6 +51,8 @@ CFLAGS   := -std=gnu23 -O2 -g \
 	    -fno-asynchronous-unwind-tables \
 	    $(ARCH_CFLAGS)
 
+ASFLAGS  :=
+
 LDFLAGS  := -T $(LDSCRIPT) \
 	    $(ARCH_LDFLAGS)
 
@@ -87,6 +89,11 @@ $(BUILD)/%.c.o: %.c
 	$(call msg,CC,$<)
 	$(Q)$(CC) $(CPPFLAGS) $(CFLAGS) \
 		-DLOG_PREFIX_DEFAULT=\"$(basename $(notdir $<))\" -c $< -o $@
+
+$(BUILD)/%.S.o: %.S
+	@mkdir -p $(@D)
+	$(call msg,ASM,$<)
+	$(Q)$(CC) $(CPPFLAGS) $(ASFLAGS) -c $< -o $@
 
 $(LDSCRIPT): $(ARCH_DIR)/linker.ld.S
 	@mkdir -p $(@D)

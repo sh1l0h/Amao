@@ -27,4 +27,6 @@ typedef enum err err_t;
                         goto label;  \
         } while (0)
 
+const char *err_to_str(err_t err);
+
 #endif

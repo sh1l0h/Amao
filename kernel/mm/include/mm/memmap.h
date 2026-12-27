@@ -11,6 +11,7 @@ enum memmap_range_type : u32{
         MEMMAP_BOOTLOADER,
         MEMMAP_ACPI_RECLAIM,
         MEMMAP_RESERVED,
+        MEMMAP_ALLOCATED,
 };
 
 /* Stores ranges from start to end not including, so [start, end) */
