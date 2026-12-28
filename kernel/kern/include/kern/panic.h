@@ -3,6 +3,8 @@
 
 #include <lib/cdefs.h>
 
+void panic_without_msg();
+
 [[noreturn]] PRINTLIKE(1, 2) void panic(const char *fmt, ...);
 
 #define BUG_ON(cond)                                                          \

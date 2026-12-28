@@ -6,6 +6,16 @@
 
 static bool panicking;
 
+void panic_without_msg()
+{
+        cpu_intr_disable();
+        if (panicking)
+                cpu_halt();
+        panicking = true;
+
+        cpu_halt();
+}
+
 void panic(const char *fmt, ...)
 {
         va_list ap;

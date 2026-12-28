@@ -35,6 +35,7 @@ struct trap_frame {
         u64 r8, r9, r10, r11, r12, r13, r14, r15;
         u64 vector;
         u64 err;
+        u64 rip, cs, rflags, rsp, ss;
 };
 
 void trap_double_fault(struct trap_frame *frame);
