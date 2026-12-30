@@ -2,7 +2,7 @@
 
 const char *err_to_str(err_t err)
 {
-        case (err) {
+        switch (err) {
         case ERR_OK:
                 return "ERR_OK";
         case ERR_INVAL:

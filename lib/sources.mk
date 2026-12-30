@@ -1,1 +1,1 @@
-src += string.c printf.c
+src += string.c printf.c err.c

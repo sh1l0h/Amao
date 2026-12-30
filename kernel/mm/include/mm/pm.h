@@ -3,6 +3,8 @@
 
 #include <arch/types.h>
 #include <lib/err.h>
+#include <kernel/prot.h>
+#include <arch/vm_layout.h>
 
 struct pm_map {
         paddr root;

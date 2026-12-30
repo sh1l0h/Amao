@@ -1,9 +1,14 @@
 #ifndef _AMAO_ARCH_PT_H_
 #define _AMAO_ARCH_PT_H_
 
-#include <lib/bits.h>
-#include <kernel/prot.h>
+#include <arch/page_size.h>
+#include <internal/x86_cpu.h>
 #include <internal/x86_pt.h>
+#include <kern/panic.h>
+#include <kernel/prot.h>
+#include <lib/align.h>
+#include <lib/atomic.h>
+#include <lib/bits.h>
 
 typedef struct pt_entry { u64 val; } pt_entry_t;
 
@@ -18,17 +23,17 @@ static_assert(sizeof(pt_entry_t) == BIT(PTE_SHIFT));
 
 static inline bool pt_level_can_have_leaf(unsigned int lvl)
 {
-        return lvl <= 1;
+        return lvl <= (x86_cpu_has_1g_pages() ? 2 : 1);
 }
 
 /* how far to shift an address to get this level's index */
-static inline usize pt_level_shift(unsinged int lvl)
+static inline usize pt_level_shift(unsigned int lvl)
 {
-        return PAGE_SHIFT + lvl * PTE_PER_PAGE_SHIFT;
+        return PAGE_SHIFT + lvl * PTES_PER_PAGE_SHIFT;
 }
 
 /* how many bytes an entry in this level spans */
-static inline usize pt_level_span(unisnged int lvl)
+static inline usize pt_level_span(unsigned int lvl)
 {
         return BIT(pt_level_shift(lvl));
 }
@@ -45,7 +50,7 @@ static inline pt_entry_t pt_load(pt_entry_t *slot)
 
 static inline void pt_store(pt_entry_t *slot, pt_entry_t pte)
 {
-        ATOMIC_STORE(slot->val, pte->val);
+        ATOMIC_STORE(&slot->val, pte.val);
 }
 
 static inline pt_entry_t pt_make_table(paddr pa, bool user)
@@ -64,7 +69,7 @@ static inline pt_entry_t pt_make_table(paddr pa, bool user)
         return (pt_entry_t){ result };
 }
 
-static inline pt_entry_t pt_make_leaf(paddr pa, unsinged int lvl,
+static inline pt_entry_t pt_make_leaf(paddr pa, unsigned int lvl,
                                       enum mem_prot prot, enum mem_attr attr,
                                       bool user)
 {
@@ -108,17 +113,17 @@ static inline pt_entry_t pt_make_leaf(paddr pa, unsinged int lvl,
 
 static inline bool pt_is_present(pt_entry_t pte)
 {
-        return pte->val & X86_PT_P;
+        return pte.val & X86_PT_P;
 }
 
 static inline bool pt_is_leaf(pt_entry_t pte, unsigned int lvl)
 {
-        return lvl == 0 || (pte & X86_PT_PS);
+        return lvl == 0 || (pte.val & X86_PT_PS);
 }
 
-static inline usize pt_index(vaddr va, unsinged int lvl)
+static inline usize pt_index(vaddr va, unsigned int lvl)
 {
-        return (va >> pt_level_shift(lvl)) & (PTE_PER_PAGE - 1);
+        return (va >> pt_level_shift(lvl)) & (PTES_PER_PAGE - 1);
 }
 
 static inline usize pt_pa(pt_entry_t pte, unsigned int lvl)
@@ -141,6 +146,11 @@ static inline enum mem_prot pt_prot(pt_entry_t pte)
         if (pte.val & X86_PT_XD)
                 result |= MEM_PROT_EXEC;
         return result;
+}
+
+static inline void pt_activate(paddr root)
+{
+        asm volatile ("movq %0, %%cr3" :: "r"(root) : "memory");
 }
 
 #endif

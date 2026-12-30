@@ -1,6 +1,10 @@
 #include <mm/pm.h>
 
+#include <arch/cpu.h>
+#include <arch/pt.h>
 #include <arch/vm_layout.h>
+#include <boot/boot.h>
+#include <kernel/init.h>
 #include <mm/frame.h>
 #include <mm/memmap.h>
 
@@ -17,17 +21,17 @@ static paddr pt_offset;
 
 static inline pt_entry_t *pt_table(paddr pa)
 {
-        return (pt_entry_t *)(uptr)(pa + pt_offest);
+        return (pt_entry_t *)(uptr)(pa + pt_offset);
 }
 
 static err_t pm_alloc_table(paddr *out)
 {
         pt_entry_t *table;
 
-        TRY(frame_alloc(1, &out));
+        TRY(frame_alloc(1, out));
 
-        table = pt_table(table);
-        for (usize i = 0; i < PTE_PER_PAGE; i++)
+        table = pt_table(*out);
+        for (usize i = 0; i < PTES_PER_PAGE; i++)
                 pt_store(&table[i], pt_empty());
         return ERR_OK;
 }
@@ -47,14 +51,14 @@ static err_t pm_map_add_impl(struct pm_map *pm, vaddr va, paddr pa, usize size,
         while (curr_size > 0) {
                 pt_entry_t *table = pt_table(pm->root);
 
-                for (unigned int lvl = PT_LEVELS; lvl-- > 0; ) {
+                for (unsigned int lvl = PT_LEVELS; lvl-- > 0; ) {
                         usize span = pt_level_span(lvl);
                         pt_entry_t pte =
                                 pt_load(&table[pt_index(curr_va, lvl)]);
 
                         if (pt_is_present(pte)) {
                                 BUG_ON(pt_is_leaf(pte, lvl));
-                                table = pt_table(pt_pa(pte));
+                                table = pt_table(pt_pa(pte, lvl));
                                 continue;
                         }
 
@@ -64,8 +68,7 @@ static err_t pm_map_add_impl(struct pm_map *pm, vaddr va, paddr pa, usize size,
                             curr_size < span) {
                                 paddr t;
 
-                                TRY_GOTO(err, pm_alloc_table(1, &t),
-                                         remove_added);
+                                TRY_GOTO(err, pm_alloc_table(&t), remove_added);
 
                                 pte = pt_make_table(t, user);
                                 pt_store(&table[pt_index(curr_va, lvl)], pte);
@@ -83,7 +86,7 @@ static err_t pm_map_add_impl(struct pm_map *pm, vaddr va, paddr pa, usize size,
                 }
         }
 
-        return RES_OK;
+        return ERR_OK;
 remove_added:
         if (curr_size != size)
                 pm_map_remove(pm, va, size - curr_size);
@@ -130,7 +133,7 @@ static void pm_image_init()
         uptr tmp;
 
         tmp = (uptr)kern_text_start;
-        err = pm_kernel_map((vaddr)tmp, kern_base_pa + ((paddr)tmp - KERN_BASE),
+        err = pm_kernel_add((vaddr)tmp, kern_base_pa + ((paddr)tmp - KERN_BASE),
                             (uptr)kern_text_end - tmp,
                             MEM_PROT_READ | MEM_PROT_EXEC, MEM_ATTR_NORMAL);
         if (err)
@@ -138,7 +141,7 @@ static void pm_image_init()
                       err_to_str(err));
 
         tmp = (uptr)kern_rodata_start;
-        err = pm_kernel_map((vaddr)tmp, kern_base_pa + ((paddr)tmp - KERN_BASE),
+        err = pm_kernel_add((vaddr)tmp, kern_base_pa + ((paddr)tmp - KERN_BASE),
                             (uptr)kern_rodata_end - tmp, MEM_PROT_READ,
                             MEM_ATTR_NORMAL);
         if (err)
@@ -146,7 +149,7 @@ static void pm_image_init()
                       err_to_str(err));
 
         tmp = (uptr)kern_data_start;
-        err = pm_kernel_map((vaddr)tmp, kern_base_pa + ((paddr)tmp - KERN_BASE),
+        err = pm_kernel_add((vaddr)tmp, kern_base_pa + ((paddr)tmp - KERN_BASE),
                             (uptr)kern_data_end - tmp,
                             MEM_PROT_READ | MEM_PROT_WRITE, MEM_ATTR_NORMAL);
         if (err)
@@ -171,22 +174,32 @@ static void pm_kernel_init()
 
 void pm_init()
 {
+        pt_offset = (paddr)(uptr)boot_pa_to_va(0);
+
         pm_kernel_init();
+
+        arch_init_mem_attr();
+        pm_map_activate(&pm_kernel);
+
+        pt_offset = DMAP_BASE;
 }
 
 err_t pm_map_create(struct pm_map *pm)
 {
         BUG_ON(!pm);
 
-        TRY(frame_alloc(1, &pm->root));
+        return pm_alloc_table(&pm->root);
 }
 
 void pm_map_destroy(struct pm_map *pm)
 {
-
+        (void)pm;
 }
 
-void pm_map_activate(struct pm_map *pm);
+void pm_map_activate(struct pm_map *pm)
+{
+        pt_activate(pm->root);
+}
 
 err_t pm_map_lookup(struct pm_map *pm, vaddr va, paddr *pa,
                     enum mem_prot *prot)
@@ -194,18 +207,18 @@ err_t pm_map_lookup(struct pm_map *pm, vaddr va, paddr *pa,
         pt_entry_t *table = pt_table(pm->root);
 
         for (unsigned int lvl = PT_LEVELS; lvl-- > 0; ) {
-                pt_entry_t *pte = pt_load(&table[pt_index(va, lvl)]);
+                pt_entry_t pte = pt_load(&table[pt_index(va, lvl)]);
 
                 if (!pt_is_present(pte))
                         return ERR_NOTFOUND;
 
                 if (!pt_is_leaf(pte, lvl)) {
-                        table = pt_table(pt_pa(pte));
+                        table = pt_table(pt_pa(pte, lvl));
                         continue;
                 }
 
                 *prot = pt_prot(pte);
-                *pa   = pt_pa(pte);
+                *pa   = pt_pa(pte, lvl);
                 return ERR_OK;
         }
 
@@ -241,7 +254,7 @@ void pm_map_remove(struct pm_map *pm, vaddr va, usize size)
                         }
 
                         if (!pt_is_leaf(pte, lvl)) {
-                                table = pt_table(pt_pa(pte));
+                                table = pt_table(pt_pa(pte, lvl));
                                 continue;
                         }
 

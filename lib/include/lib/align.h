@@ -16,9 +16,9 @@
 })
 
 #define IS_ALIGNED(x, a)                            \
-(}                                                  \
-        typeof(x) is_aligned_x_ (x);                \
-        typeof(a) is_aligned_a_ (a);                \
+({                                                  \
+        typeof(x) is_aligned_x_ = (x);              \
+        typeof(a) is_aligned_a_ = (a);              \
         (is_aligned_x_ & (is_aligned_a_ - 1)) == 0; \
 })
 

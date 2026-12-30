@@ -6,17 +6,17 @@
 [[noreturn]] static inline void cpu_halt()
 {
         for (;;)
-                __asm__ volatile("cli; hlt");
+                asm volatile ("cli; hlt");
 }
 
 static inline void cpu_intr_disable()
 {
-        __asm__ volatile("cli" ::: "memory");
+        asm volatile ("cli" ::: "memory");
 }
 
 static inline void tlb_flush_page(vaddr va)
 {
-        __asm__ volatile("invlpg (%0)" :: "r"(va) : "memory");
+        asm volatile("invlpg (%0)" :: "r"(va) : "memory");
 }
 
 #endif
