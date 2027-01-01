@@ -12,18 +12,18 @@
 #define LIST_FOR_EACH(pos, list, member) \
         for ((pos) = (list)->first; (pos); (pos)->member.next)
 
-#define LIST_ADD_HEAD(list, element, member)                          \
-        do {                                                          \
-                typeof(list) add_head_l_ = (list);                    \
-                typeof(element) add_head_e_ = (element);              \
-                add_head_e_->member.next = add_head_l_->first;        \
-                add_head_e_->memeber.prev = &add_head_l_->first;      \
-                if (add_head_l_->first)                               \
-                        add_head_l_->first->member.prev =             \
-                                &add_head_e_->member.next;            \
-                else                                                  \
-                        add_head_l->last = &add_head_e_->member.next; \
-                add_head_l_->first = add_head_e_;                     \
+#define LIST_ADD_HEAD(list, element, member)                           \
+        do {                                                           \
+                typeof(list) add_head_l_ = (list);                     \
+                typeof(element) add_head_e_ = (element);               \
+                add_head_e_->member.next = add_head_l_->first;         \
+                add_head_e_->member.prev = &add_head_l_->first;        \
+                if (add_head_l_->first)                                \
+                        add_head_l_->first->member.prev =              \
+                                &add_head_e_->member.next;             \
+                else                                                   \
+                        add_head_l_->last = &add_head_e_->member.next; \
+                add_head_l_->first = add_head_e_;                      \
         } while (0)
 
 #define LIST_ADD_TAIL(list, element, member)                   \
@@ -44,17 +44,17 @@
                         remove_e_->member.next->member.prev =     \
                                 remove_e_->member.prev;           \
                 else                                              \
-                        list->last = remove_e_->member.prev;      \
+                        remove_l_->last = remove_e_->member.prev; \
                 *remove_e_->member.prev = remove_e_->member.next; \
         } while (0)
 
-#define LIST_POP_HEAD(list, member)
+#define LIST_POP_HEAD(list, member)                                        \
 ({                                                                         \
         typeof(list) pop_head_l_ = (list);                                 \
         typeof(pop_head_l_->first) pop_head_first_ = (pop_head_l_->first); \
         if (pop_head_first_)                                               \
                 LIST_REMOVE(pop_head_l_, pop_head_first_, member);         \
         pop_head_first_;                                                   \
-])
+})
 
 #endif

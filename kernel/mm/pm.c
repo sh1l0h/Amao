@@ -157,6 +157,29 @@ static void pm_image_init()
                       err_to_str(err));
 }
 
+static void pm_kernel_prealloc_top()
+{
+        pt_entry_t *table = pt_table(pm_kernel.root);
+        usize span = pt_level_span(PT_LEVELS - 1);
+
+        for (vaddr va = KSTACK_BASE; va < KSTACK_END; va += span) {
+                pt_entry_t *slot = &table[pt_index(va, PT_LEVELS - 1)];
+                pt_entry_t pte = pt_load(slot);
+                err_t err;
+                paddr new_table;
+
+                if (pt_is_present(pte))
+                        continue;
+
+                err = pm_alloc_table(&new_table);
+                if (err)
+                        panic("failed to preallocate top level tables in kernel: %s",
+                              err_to_str(err));
+
+                pt_store(slot, pt_make_table(new_table, false));
+        }
+}
+
 static void pm_kernel_init()
 {
         paddr root;
@@ -170,6 +193,7 @@ static void pm_kernel_init()
         pm_kernel.root = root;
         pm_dmap_init();
         pm_image_init();
+        pm_kernel_prealloc_top();
 }
 
 void pm_init()

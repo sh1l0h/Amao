@@ -15,7 +15,7 @@ Very early. It boots, prints and handles its own faults.
 - [X] Physical frame allocator
 - [X] Exceptions with register dumps
 - [X] Own page tables, read-only code, no-execute data
-- [ ] Kernel stacks with guard pages
+- [X] Kernel stacks with guard pages
 - [ ] Threads and scheduler
 - [ ] Multiple processors
 - [ ] Userspace and IPC
